@@ -12,7 +12,7 @@ export default function HeroSection() {
   return (
     <section
       id="home"
-      className="relative min-h-screen flex items-center justify-center overflow-hidden"
+      className="relative min-h-screen supports-[height:100svh]:min-h-[100svh] flex items-center justify-center overflow-hidden"
       style={{
         background:
           'radial-gradient(ellipse at 20% 50%, rgba(109,40,217,0.25) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(236,72,153,0.15) 0%, transparent 50%), radial-gradient(ellipse at 50% 100%, rgba(37,99,235,0.1) 0%, transparent 60%), #030712',
@@ -33,7 +33,7 @@ export default function HeroSection() {
       </div>
 
       {/* Content */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-14 sm:pt-20">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-16 pb-[72px] sm:pt-20 sm:pb-0">
         <HeroContent />
       </div>
     </section>

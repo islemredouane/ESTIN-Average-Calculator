@@ -9,13 +9,13 @@ export default function HeroContent() {
   }
 
   return (
-    <div className="flex flex-col items-center text-center py-10 sm:py-16">
+    <div className="flex flex-col items-center text-center py-[clamp(0.75rem,3svh,4rem)]">
       {/* Badge */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="mb-4 px-4 py-1.5 rounded-full border border-purple-500/30 bg-purple-500/10 text-purple-300 text-sm font-medium"
+        className="mb-[clamp(0.5rem,1.8svh,1rem)] px-4 py-1.5 rounded-full border border-purple-500/30 bg-purple-500/10 text-purple-300 text-sm font-medium"
       >
         ✦ Official ESTIN Grading Formula
       </motion.div>
@@ -25,7 +25,7 @@ export default function HeroContent() {
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.1 }}
-        className="text-5xl sm:text-6xl md:text-7xl font-bold mb-4 leading-tight"
+        className="text-[clamp(2rem,min(9vw,8svh),4.5rem)] font-bold mb-[clamp(0.5rem,1.8svh,1rem)] leading-[1.1]"
       >
         <span className="text-white">Estin</span>
         <br />
@@ -37,7 +37,7 @@ export default function HeroContent() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.2 }}
-        className="text-lg sm:text-xl text-slate-400 max-w-2xl mb-7 leading-relaxed"
+        className="text-base sm:text-lg text-slate-400 max-w-2xl mb-[clamp(0.75rem,3svh,1.75rem)] leading-relaxed [@media(max-height:600px)]:hidden"
       >
         Calculate your semester&apos;s average based on the official grading formulas.
       </motion.p>
@@ -46,7 +46,7 @@ export default function HeroContent() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.3 }}
-        className="relative z-20 w-full mb-8"
+        className="relative z-20 w-full"
       >
         <SemesterPicker onPicked={() => setTimeout(scrollToCalculator, 300)} />
       </motion.div>
@@ -57,7 +57,7 @@ export default function HeroContent() {
         animate={{ opacity: 1 }}
         transition={{ duration: 0.4, delay: 0.9 }}
         onClick={scrollToCalculator}
-        className="flex flex-col items-center gap-2 text-slate-500 hover:text-purple-400 transition-colors group"
+        className="mt-[clamp(1rem,3svh,2rem)] flex [@media(max-height:820px)]:hidden flex-col items-center gap-2 text-slate-500 hover:text-purple-400 transition-colors group"
       >
         <span className="text-xs uppercase tracking-widest font-medium">Scroll to calculate</span>
         <motion.div

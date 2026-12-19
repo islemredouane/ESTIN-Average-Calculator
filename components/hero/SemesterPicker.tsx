@@ -38,12 +38,12 @@ function Segmented<T extends string | number>({
 }: {
   label: string
   options: { id: T; label: string; sub?: string }[]
-  value: T
+  value: T | null
   onChange: (id: T) => void
   layoutId: string
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="grid gap-1 p-1.5 rounded-2xl bg-slate-950/50 border border-purple-900/30" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+    <div role="radiogroup" aria-label={label} className="grid gap-1 p-1 rounded-2xl bg-slate-950/50 border border-purple-900/30" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
       {options.map((o) => {
         const active = o.id === value
         return (
@@ -53,7 +53,7 @@ function Segmented<T extends string | number>({
             role="radio"
             aria-checked={active}
             onClick={() => onChange(o.id)}
-            className={`relative rounded-xl px-3 py-3 text-sm font-semibold transition-colors ${
+            className={`relative rounded-xl px-3 py-2.5 text-sm whitespace-nowrap font-semibold transition-colors ${
               active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
             }`}
           >
@@ -83,6 +83,8 @@ export default function SemesterPicker({ onPicked }: { onPicked: () => void }) {
   const track = trackOf(currentSemester)
   const number = numberOf(currentSemester)
 
+  // No semester looks chosen until it is pressed, so people press it and get scrolled to the grades
+  const [picked, setPicked] = useState(false)
   const [open, setOpen] = useState(false)
   const [focusIndex, setFocusIndex] = useState(0)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -108,7 +110,10 @@ export default function SemesterPicker({ onPicked }: { onPicked: () => void }) {
 
   const chooseYear = (y: Year) => {
     setOpen(false)
-    if (y !== year) setSemester(buildId(y, track, number))
+    if (y !== year) {
+      setPicked(false)
+      setSemester(buildId(y, track, number))
+    }
   }
 
   const onButtonKey = (e: React.KeyboardEvent) => {
@@ -129,10 +134,10 @@ export default function SemesterPicker({ onPicked }: { onPicked: () => void }) {
   const current = YEARS.find((y) => y.id === year)!
 
   return (
-    <div ref={rootRef} className="w-full max-w-sm mx-auto text-left">
-      <div className="rounded-3xl border border-purple-900/25 bg-[#030712] bg-gradient-to-r from-purple-950/50 to-slate-900/50 p-5 space-y-5 shadow-[0_8px_40px_rgba(0,0,0,0.35)]">
-        <div>
-          <label id={`${listId}-label`} className="block mb-2.5 text-xs font-semibold uppercase tracking-wider text-purple-300/70">
+    <div ref={rootRef} className={`w-full max-w-sm mx-auto text-left ${year === '2CS' ? 'md:max-w-3xl' : 'md:max-w-xl'}`}>
+      <div className="rounded-3xl border border-purple-900/25 bg-[#030712] bg-gradient-to-r from-purple-950/50 to-slate-900/50 p-4 [@media(max-height:600px)]:p-3 flex flex-col gap-3 [@media(max-height:600px)]:gap-2 md:flex-row md:items-end md:gap-4 shadow-[0_8px_40px_rgba(0,0,0,0.35)]">
+        <div className="md:flex-1">
+          <label id={`${listId}-label`} className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-purple-300/70">
             Choose your year
           </label>
           <div className="relative">
@@ -145,13 +150,13 @@ export default function SemesterPicker({ onPicked }: { onPicked: () => void }) {
               aria-labelledby={`${listId}-label`}
               onClick={() => (open ? setOpen(false) : openList())}
               onKeyDown={onButtonKey}
-              className={`w-full flex items-center justify-between gap-3 rounded-2xl border bg-slate-900/60 px-4 py-3.5 text-left transition-colors hover:border-purple-500/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/30 ${
+              className={`w-full flex items-center justify-between gap-3 rounded-2xl border bg-slate-900/60 px-4 h-[50px] text-left transition-colors hover:border-purple-500/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/30 ${
                 open ? 'border-purple-500/60' : 'border-purple-900/40'
               }`}
             >
-              <span>
-                <span className="block text-base font-bold text-white">{current.title}</span>
-                <span className="block text-xs text-slate-400">{current.hint}</span>
+              <span className="flex items-baseline gap-2 whitespace-nowrap">
+                <span className="text-base font-bold text-white">{current.title}</span>
+                <span className="text-xs text-slate-400 md:hidden">{current.hint}</span>
               </span>
               <svg
                 className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
@@ -177,7 +182,7 @@ export default function SemesterPicker({ onPicked }: { onPicked: () => void }) {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -6, scale: 0.98 }}
                   transition={{ duration: 0.15 }}
-                  className="absolute left-0 right-0 top-full mt-2 z-30 overflow-hidden rounded-2xl border border-purple-900/40 bg-slate-950 p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.6)]"
+                  className="absolute left-0 right-0 top-full mt-2 z-30 grid grid-cols-2 gap-1 md:min-w-[18rem] overflow-hidden rounded-2xl border border-purple-900/40 bg-slate-950 p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.6)]"
                 >
                   {YEARS.map((y, i) => {
                     const selected = y.id === year
@@ -188,7 +193,7 @@ export default function SemesterPicker({ onPicked }: { onPicked: () => void }) {
                         aria-selected={selected}
                         onMouseEnter={() => setFocusIndex(i)}
                         onClick={() => chooseYear(y.id)}
-                        className={`flex cursor-pointer items-center justify-between rounded-xl px-3.5 py-3 transition-colors ${
+                        className={`flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 transition-colors ${
                           i === focusIndex ? 'bg-purple-900/25' : ''
                         }`}
                       >
@@ -213,7 +218,7 @@ export default function SemesterPicker({ onPicked }: { onPicked: () => void }) {
         <div
           aria-hidden={year !== '2CS'}
           className={`grid transition-[grid-template-rows,opacity,margin] duration-200 ease-out ${
-            year === '2CS' ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 -mt-5'
+            year === '2CS' ? 'grid-rows-[1fr] opacity-100 md:flex-[1.3]' : 'grid-rows-[0fr] opacity-0 -mt-3 md:hidden'
           }`}
           style={{ transitionProperty: 'grid-template-rows, opacity, margin' }}
         >
@@ -224,35 +229,40 @@ export default function SemesterPicker({ onPicked }: { onPicked: () => void }) {
               transition: `visibility 0s linear ${year === '2CS' ? '0s' : '0.2s'}`,
             }}
           >
-            <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-purple-300/70">Specialization</p>
+            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-purple-300/70">Specialization</p>
             <Segmented
               label="Specialization"
               layoutId="track-pill"
               value={track}
               options={TRACKS}
-              onChange={(t) => setSemester(buildId('2CS', t, number))}
+              onChange={(t) => {
+                if (t === track) return
+                setPicked(false)
+                setSemester(buildId('2CS', t, number))
+              }}
             />
           </div>
         </div>
 
-        <div>
-          <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-purple-300/70">Semester</p>
+        <div className="md:flex-[1.3]">
+          <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-purple-300/70">Semester</p>
           <Segmented<number>
             label="Semester"
             layoutId="semester-pill"
-            value={number}
+            value={picked ? number : null}
             options={[
               { id: 1, label: 'Semester 1' },
               { id: 2, label: 'Semester 2' },
             ]}
             onChange={(n) => {
+              setPicked(true)
               setSemester(buildId(year, track, n as 1 | 2))
               onPicked()
             }}
           />
         </div>
 
-        <p className="text-center text-xs text-slate-500" aria-live="polite">
+        <p className="sr-only" aria-live="polite">
           {semesterData[currentSemester].name}
         </p>
       </div>

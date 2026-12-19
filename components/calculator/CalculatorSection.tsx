@@ -1,17 +1,61 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { useEffect, useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import ScrollReveal from '@/components/ui/ScrollReveal'
 import UnitAccordion from './UnitAccordion'
 import { useCalculatorStore } from '@/store/calculatorStore'
 import { semesterData } from '@/lib/data/semesters'
+import { getModuleKey } from '@/lib/calculator'
 
 function StickyActionBar() {
   const calculate = useCalculatorStore((s) => s.calculate)
   const reset = useCalculatorStore((s) => s.reset)
+  const currentSemester = useCalculatorStore((s) => s.currentSemester)
+  const grades = useCalculatorStore((s) => s.grades)
+
+  // Saved grades only exist in the browser, so wait for mount to match the server render
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+
+  const modules = semesterData[currentSemester].modules
+  const total = modules.length * 2
+  const filled = modules.reduce((n, m, i) => {
+    const g = grades[getModuleKey(m.module, i)]
+    return n + (g?.exam ? 1 : 0) + (g?.td ? 1 : 0)
+  }, 0)
+  const complete = filled === total
 
   return (
-    <div className="fixed bottom-0 inset-x-0 z-40 sm:relative sm:inset-auto sm:mt-8 bg-slate-950/95 sm:bg-transparent backdrop-blur-xl sm:backdrop-blur-none border-t border-slate-800/60 sm:border-0 px-4 py-3 sm:p-0">
+    <AnimatePresence>
+      {mounted && filled > 0 && (
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 24 }}
+      transition={{ duration: 0.25, ease: 'easeOut' }}
+      className="fixed bottom-0 inset-x-0 z-40 sm:relative sm:inset-auto sm:mt-8 bg-slate-950/95 sm:bg-transparent backdrop-blur-xl sm:backdrop-blur-none border-t border-slate-800/60 sm:border-0 px-4 py-3 sm:p-0">
+      <div className="max-w-7xl mx-auto mb-2.5 sm:max-w-sm sm:mx-0 sm:mb-4">
+        <div className="flex justify-between text-xs mb-1.5">
+          <span className="text-slate-400 tabular-nums">{filled} / {total} grades</span>
+          <span className={complete ? 'text-emerald-400 font-semibold' : 'text-slate-500'}>
+            {complete ? 'Ready to calculate' : `${total - filled} left`}
+          </span>
+        </div>
+        <div
+          role="progressbar"
+          aria-label="Grades filled"
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuenow={filled}
+          className="h-1 rounded-full bg-slate-800 overflow-hidden"
+        >
+          <div
+            className={`h-full rounded-full transition-all duration-300 ${complete ? 'bg-emerald-400' : 'bg-gradient-to-r from-purple-500 to-pink-500'}`}
+            style={{ width: `${(filled / total) * 100}%` }}
+          />
+        </div>
+      </div>
       <div className="max-w-7xl mx-auto flex gap-3 sm:justify-start">
         <motion.button
           whileHover={{ scale: 1.02, y: -1 }}
@@ -41,7 +85,9 @@ function StickyActionBar() {
           Reset
         </motion.button>
       </div>
-    </div>
+    </motion.div>
+      )}
+    </AnimatePresence>
   )
 }
 
@@ -50,7 +96,7 @@ export default function CalculatorSection() {
   const semesterName = semesterData[currentSemester].name
 
   return (
-    <section id="calculator" className="py-20 relative pb-28 sm:pb-20">
+    <section id="calculator" className="py-20 relative pb-36 sm:pb-20">
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-purple-500/30 to-transparent" />
       </div>

@@ -30,8 +30,11 @@ export const useCalculatorStore = create<CalculatorState & CalculatorActions>()(
       results: null,
       showResults: false,
 
-      setSemester: (id) =>
-        set({ currentSemester: id, grades: {}, results: null, showResults: false }),
+      setSemester: (id) => {
+        // Pressing the semester you are already on must keep the saved grades
+        if (id === get().currentSemester) return
+        set({ currentSemester: id, grades: {}, results: null, showResults: false })
+      },
 
       setGrade: (moduleKey, type, value) =>
         set((state) => ({
