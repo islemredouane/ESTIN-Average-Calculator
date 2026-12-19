@@ -26,7 +26,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: 'ESTIN Average Calculator — Official Grading & ECTS Engine',
+    default: 'ESTIN Average Calculator - Official Grading & ECTS Engine',
     template: '%s | ESTIN Average Calculator',
   },
   description:
@@ -63,7 +63,7 @@ export const metadata: Metadata = {
     canonical: '/',
   },
   openGraph: {
-    title: 'ESTIN Average Calculator — Official Grading & ECTS Engine',
+    title: 'ESTIN Average Calculator - Official Grading & ECTS Engine',
     description:
       'Official semester average and ECTS credits calculator for ESTIN Béjaïa students. Instant, 100% client-side, offline PWA covering all 10 semesters.',
     url: BASE_URL,
@@ -75,13 +75,13 @@ export const metadata: Metadata = {
         url: '/og.png',
         width: 1200,
         height: 630,
-        alt: 'ESTIN Average Calculator — Official Grading Engine Preview',
+        alt: 'ESTIN Average Calculator - Official Grading Engine Preview',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ESTIN Average Calculator — Official Grading & ECTS Engine',
+    title: 'ESTIN Average Calculator - Official Grading & ECTS Engine',
     description:
       'Official semester average and ECTS credits calculator for ESTIN Béjaïa students. 100% client-side offline PWA.',
     creator: '@islemredouane',

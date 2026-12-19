@@ -1,6 +1,6 @@
 {
   "id": "/",
-  "name": "ESTIN Average Calculator — Official Grading Engine",
+  "name": "ESTIN Average Calculator - Official Grading Engine",
   "short_name": "ESTIN Calc",
   "description": "Official semester average and ECTS credits calculator for ESTIN Béjaïa computer science students. 100% client-side, offline-ready, covering 1CP, 2CP, 1CS, and 2CS.",
   "lang": "en",
